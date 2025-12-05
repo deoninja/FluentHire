@@ -1,0 +1,7 @@
+{
+  "name": "FluentHire AI",
+  "description": "An advanced AI-powered English interview coach. Features real-time conversational practice using the Gemini Live API, targeted grammar drills, and multimodal pronunciation analysis.",
+  "requestFramePermissions": [
+    "microphone"
+  ]
+}

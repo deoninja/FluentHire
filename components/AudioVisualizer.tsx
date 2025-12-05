@@ -1,0 +1,66 @@
+import React, { useEffect, useRef } from 'react';
+
+interface AudioVisualizerProps {
+  analyser: AnalyserNode | null;
+  isActive: boolean;
+  barColor?: string;
+}
+
+export const AudioVisualizer: React.FC<AudioVisualizerProps> = ({ analyser, isActive, barColor = '#6366f1' }) => {
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+
+  useEffect(() => {
+    if (!canvasRef.current || !analyser || !isActive) return;
+
+    const canvas = canvasRef.current;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+
+    const bufferLength = analyser.frequencyBinCount;
+    const dataArray = new Uint8Array(bufferLength);
+    let animationId: number;
+
+    const draw = () => {
+      animationId = requestAnimationFrame(draw);
+      analyser.getByteFrequencyData(dataArray);
+
+      ctx.fillStyle = 'rgb(248, 250, 252)'; // bg-slate-50
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      const barWidth = (canvas.width / bufferLength) * 2.5;
+      let barHeight;
+      let x = 0;
+
+      for (let i = 0; i < bufferLength; i++) {
+        barHeight = dataArray[i] / 2;
+
+        ctx.fillStyle = barColor;
+        // Rounded bars
+        ctx.beginPath();
+        ctx.roundRect(x, canvas.height - barHeight, barWidth, barHeight, 4);
+        ctx.fill();
+
+        x += barWidth + 1;
+      }
+    };
+
+    draw();
+
+    return () => {
+      cancelAnimationFrame(animationId);
+      // Clear canvas on stop
+      if (ctx) {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+      }
+    };
+  }, [analyser, isActive, barColor]);
+
+  return (
+    <canvas 
+      ref={canvasRef} 
+      width={300} 
+      height={100} 
+      className="w-full h-24 rounded-lg"
+    />
+  );
+};
